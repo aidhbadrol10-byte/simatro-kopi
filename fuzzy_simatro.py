@@ -24,19 +24,12 @@ def trapmf(x, params):
 
 
 def trimf(x, params):
-    """Fungsi keanggotaan segitiga (sesuai Bab 3.2 laporan)."""
     a, b, c = params
     return trapmf(x, [a, b, b, c])
 
 
 def hitung_fuzzy_mamdani(warna_input: float, umur_input: float):
-    """
-    4 tahap inferensi Fuzzy Mamdani sesuai Bab II:
-    1. Fuzzifikasi
-    2. Evaluasi 12 Aturan (Implikasi MIN)
-    3. Agregasi Output (Komposisi MAX)
-    4. Defuzzifikasi (Centroid)
-    """
+
     start_time = time.perf_counter()
 
     # 1. FUZZIFIKASI
@@ -53,7 +46,6 @@ def hitung_fuzzy_mamdani(warna_input: float, umur_input: float):
         "10-12 Bulan": trapmf(umur_input, [8, 10, 12, 12]),
     }
 
-    # 2. BASIS ATURAN (12 aturan sesuai Tabel Bab 2.4)
     rules = [
         ("R1", "Hijau", "1-3 Bulan", "Kurang Matang"),
         ("R2", "Hijau", "4-6 Bulan", "Kurang Matang"),
@@ -73,7 +65,7 @@ def hitung_fuzzy_mamdani(warna_input: float, umur_input: float):
     alpha_output = {"Kurang Matang": 0.0, "Matang": 0.0, "Sangat Matang": 0.0}
 
     for kode, w_label, u_label, out_label in rules:
-        alpha = min(mu_warna[w_label], mu_umur[u_label])  # Implikasi MIN
+        alpha = min(mu_warna[w_label], mu_umur[u_label]) 
         if alpha > 0:
             aturan_aktif.append({
                 "Kode": kode,
@@ -81,11 +73,9 @@ def hitung_fuzzy_mamdani(warna_input: float, umur_input: float):
                 "Alpha": round(alpha, 4),
                 "Konsekuen": out_label,
             })
-        # 3. AGREGASI (MAX)
         if alpha > alpha_output[out_label]:
             alpha_output[out_label] = alpha
 
-    # 4. DEFUZZIFIKASI (CENTROID, titik diskrit kelipatan 10 sesuai Bab 2.5)
     z_diskrit = np.arange(0, 101, 10, dtype=float)
     mu_km = np.minimum(trapmf(z_diskrit, [0, 0, 30, 50]), alpha_output["Kurang Matang"])
     mu_mt = np.minimum(trimf(z_diskrit, [35, 60, 85]), alpha_output["Matang"])
@@ -97,7 +87,6 @@ def hitung_fuzzy_mamdani(warna_input: float, umur_input: float):
     else:
         z_crisp = float(np.sum(mu_agregasi * z_diskrit) / np.sum(mu_agregasi))
 
-    # Kategori & rekomendasi panen (cocokkan batas dengan Bab 2.3.2 & 2.4)
     if z_crisp < 45:
         kategori = "Kurang Matang"
         rekomendasi = "Tunda panen, buah masih muda"
@@ -126,7 +115,6 @@ def plot_hasil_defuzzifikasi(warna_input: float, umur_input: float, hasil: dict)
     """Grafik 3 panel: Input Warna, Input Umur, Area Agregasi Output."""
     fig, axes = plt.subplots(1, 3, figsize=(15, 4))
 
-    # Grafik 1: Warna Buah
     x_w = np.linspace(0, 100, 500)
     axes[0].plot(x_w, trapmf(x_w, [0, 0, 25, 50]), "g-", label="Hijau")
     axes[0].plot(x_w, trimf(x_w, [25, 50, 75]), color="orange", label="Oranye")
@@ -138,7 +126,6 @@ def plot_hasil_defuzzifikasi(warna_input: float, umur_input: float, hasil: dict)
     axes[0].grid(True, linestyle="--", alpha=0.5)
     axes[0].legend(fontsize=8)
 
-    # Grafik 2: Umur Buah
     x_u = np.linspace(1, 12, 500)
     axes[1].plot(x_u, trapmf(x_u, [1, 1, 2, 4]), label="1-3 Bln")
     axes[1].plot(x_u, trapmf(x_u, [2, 4, 5, 7]), label="4-6 Bln")
@@ -150,7 +137,6 @@ def plot_hasil_defuzzifikasi(warna_input: float, umur_input: float, hasil: dict)
     axes[1].grid(True, linestyle="--", alpha=0.5)
     axes[1].legend(fontsize=8)
 
-    # Grafik 3: Output & Area Agregasi
     z = np.linspace(0, 100, 500)
     km = trapmf(z, [0, 0, 30, 50])
     mt = trimf(z, [35, 60, 85])
@@ -175,5 +161,5 @@ def plot_hasil_defuzzifikasi(warna_input: float, umur_input: float, hasil: dict)
     axes[2].legend(fontsize=8)
 
     plt.tight_layout()
-    plt.close(fig)  # perbaikan: cegah penumpukan memori
+    plt.close(fig) 
     return fig

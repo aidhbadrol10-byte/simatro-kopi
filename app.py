@@ -9,9 +9,6 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# ---------- FONT & UKURAN TAMPILAN ----------
-# Instagram Sans bersifat proprietary (tidak bisa dipakai bebas). Instagram versi web
-# memakai font sistem, jadi kita pakai font stack yang sama agar tampilannya mirip.
 FONT_STACK = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
 TINGGI_HEADER = "3.5rem"
 
@@ -30,7 +27,6 @@ st.markdown(
         letter-spacing: -0.01em;
     }}
 
-    /* Ringkasan metrik (Indeks Kematangan s/d Aturan Aktif) */
     [data-testid="stMetricLabel"] p {{
         font-size: 0.8rem !important;
         font-weight: 500 !important;
@@ -47,13 +43,10 @@ st.markdown(
         line-height: 1.25 !important;
     }}
 
-    /* Kotak rekomendasi, tabel, expander */
     [data-testid="stAlert"] p {{ font-size: 0.9rem !important; }}
     [data-testid="stTable"] td, [data-testid="stTable"] th {{ font-size: 0.85rem !important; }}
     [data-testid="stExpander"] summary p {{ font-size: 0.9rem !important; font-weight: 600 !important; }}
 
-    /* Header tetap: latar TRANSPARAN sehingga otomatis memakai warna latar tema Streamlit,
-       dan tulisan mewarisi warna teks tema (terang/gelap ikut tema yang dipilih). */
     .simatro-header {{
         position: fixed;
         top: 0; left: 0; right: 0;
@@ -74,7 +67,7 @@ st.markdown(
         font-size: 0.8rem; opacity: 0.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }}
 
-    /* Bar bawaan Streamlit transparan agar tombol Deploy tetap tampil di atas header kita */
+
     header[data-testid="stHeader"] {{
         background: transparent !important;
         position: fixed !important;
@@ -84,7 +77,11 @@ st.markdown(
         z-index: 999990 !important;
     }}
 
-    /* Area isi dimulai tepat di bawah header, jadi konten yang di-scroll tidak lewat di bawah header */
+     [data-testid="stAppDeployButton"], [data-testid="stDeployButton"],
+    .stAppDeployButton, .stDeployButton {{
+        display: none !important;
+    }}
+
     [data-testid="stAppViewContainer"] {{
         top: {TINGGI_HEADER} !important;
         height: calc(100% - {TINGGI_HEADER}) !important;
@@ -95,7 +92,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Font untuk grafik matplotlib (urutan fallback mengikuti font stack di atas)
 plt.rcParams["font.family"] = "sans-serif"
 plt.rcParams["font.sans-serif"] = ["Segoe UI", "Helvetica", "Arial", "DejaVu Sans"]
 
@@ -108,9 +104,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# PANEL INPUT (di tengah halaman)
-# 3 pilihan warna (Bab 2.3.1): nilai tegas pada skala 0-100,
-# mengacu pada himpunan Hijau [0,0,25,50], Oranye [25,50,75], Merah [50,75,100,100]
 opsi_warna = {
     "Hijau (10)": 10.0,
     "Oranye (50)": 50.0,
@@ -135,7 +128,7 @@ with st.container(border=True):
         )
 warna_val = opsi_warna[pilihan]
 
-# ---------- PERHITUNGAN ----------
+# PERHITUNGAN
 hasil = hitung_fuzzy_mamdani(warna_val, umur_val)
 
 col1, col2, col3, col4 = st.columns(4)
