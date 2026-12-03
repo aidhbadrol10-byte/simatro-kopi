@@ -108,15 +108,13 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# ---------- PANEL INPUT (di tengah halaman) ----------
-# 5 pilihan warna (Bab 2.3.1): nilai tegas pada skala 0-100,
+# PANEL INPUT (di tengah halaman)
+# 3 pilihan warna (Bab 2.3.1): nilai tegas pada skala 0-100,
 # mengacu pada himpunan Hijau [0,0,25,50], Oranye [25,50,75], Merah [50,75,100,100]
 opsi_warna = {
     "Hijau (10)": 10.0,
-    "Hijau Kekuningan (35)": 35.0,
     "Oranye (50)": 50.0,
-    "Oranye Kemerahan (65)": 65.0,  # sesuai simulasi Bab 2.5
-    "Merah (90)": 90.0,
+    "Merah (90)": 100.0,
 }
 
 with st.container(border=True):
@@ -126,7 +124,7 @@ with st.container(border=True):
         pilihan = st.selectbox(
             "1. Kondisi Warna Kulit Buah",
             list(opsi_warna.keys()),
-            index=3,  # default: Oranye Kemerahan (65)
+            index=1,  # default: Oranye (50)
         )
     with c_in2:
         umur_val = st.slider(
